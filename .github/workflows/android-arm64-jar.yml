@@ -40,7 +40,7 @@ jobs:
       - name: Extract Prestige source
         run: |
           mkdir -p source
-          unzip -q Prestige-Android-ARM64-GUI-NATIVE-FIXED-source-429-FIX.zip -d source
+unzip -q Prestige-Zalith2Plus-Android-Touch-Fix-source.zip -d source
           GRADLEW=$(find source -name gradlew -type f | head -n 1)
 
           if [ -z "$GRADLEW" ]; then
