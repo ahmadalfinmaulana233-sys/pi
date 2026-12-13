@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -40,8 +40,7 @@ jobs:
       - name: Extract Prestige source
         run: |
           mkdir -p source
-          unzip -q Prestige-GUI-Keybind-Minecraft-Controls-source.zip -d source
-
+unzip -q Prestige-Android-ARM64-GUI-NATIVE-FIXED-source-429-FIX.zip -d source
           GRADLEW=$(find source -name gradlew -type f | head -n 1)
 
           if [ -z "$GRADLEW" ]; then
