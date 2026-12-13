@@ -59,6 +59,17 @@ jobs:
             --output build/android-natives/android-aarch64 \
             --android-ndk "$ANDROID_HOME/ndk/27.2.12479018"
 
+      - name: Package ImGui native library
+        run: |
+          cd "$PROJECT_DIR"
+
+          mkdir -p src/main/resources/prestige-natives/linux-aarch64
+
+          cp build/android-natives/android-aarch64/libimgui-java64.so \
+            src/main/resources/prestige-natives/linux-aarch64/libimgui-java64.so
+
+          echo "ImGui native library packaged successfully"
+
       - name: Build Prestige JAR
         run: |
           cd "$PROJECT_DIR"
