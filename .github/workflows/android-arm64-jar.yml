@@ -1,0 +1,75 @@
+
+name: Build Prestige Android ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Prestige Fabric JAR
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip cmake ninja-build
+          sdkmanager "ndk;27.2.12479018"
+
+      - name: Extract Prestige source
+        run: |
+          mkdir -p source
+          unzip -q Prestige-GUI-Keybind-Minecraft-Controls-source.zip -d source
+
+          GRADLEW=$(find source -name gradlew -type f | head -n 1)
+
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: gradlew not found"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Build Android ARM64 native
+        run: |
+          cd "$PROJECT_DIR"
+          python3 scripts/build_imgui_core.py \
+            --output build/android-natives/android-aarch64 \
+            --android-ndk "$ANDROID_HOME/ndk/27.2.12479018"
+
+      - name: Build Prestige JAR
+        run: |
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew remapJar --no-daemon --stacktrace --console=plain
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prestige-Android-ARM64
+          path: |
+            ${{ env.PROJECT_DIR }}/build/libs/*.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-dev.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 30
