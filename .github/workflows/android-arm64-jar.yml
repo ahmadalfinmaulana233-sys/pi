@@ -49,3 +49,33 @@ jobs:
 
           PROJECT_DIR=$(dirname "$GRADLEW")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+      - name: Build Android ARM64 native
+        run: |
+          cd "$PROJECT_DIR"
+          python3 scripts/build_imgui_core.py \
+            --output build/android-natives/android-aarch64 \
+            --android-ndk "$ANDROID_HOME/ndk/27.2.12479018"
+
+      - name: Package ImGui native library
+        run: |
+          cd "$PROJECT_DIR"
+          mkdir -p src/main/resources/prestige-natives/linux-aarch64
+          cp build/android-natives/android-aarch64/libimgui-java64.so \
+            src/main/resources/prestige-natives/linux-aarch64/libimgui-java64.so
+
+      - name: Build Prestige JAR
+        run: |
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew remapJar --no-daemon --stacktrace --console=plain
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prestige-Android-ARM64
+          path: |
+            ${{ env.PROJECT_DIR }}/build/libs/*.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-dev.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 30
